@@ -50,11 +50,11 @@ func main() {
 	counter := 0
 	var sb strings.Builder
 	for s.Scan() {
-		_, err := sb.WriteString("\n")
+		_, err := sb.WriteString(s.Text())
 		if err != nil {
 			log.Fatal(err)
 		}
-		_, err = sb.WriteString(s.Text())
+		_, err = sb.WriteString("\n")
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -68,8 +68,10 @@ func main() {
 			CloseGZ(f)
 		}
 	}
-	// write the final file
-	f := CreateGZ(fmt.Sprintf("%s%d.gz", *filePrefix, fileCounter))
-	WriteGZ(f, sb.String())
-	CloseGZ(f)
+	// write the final file only when leftover lines remain
+	if counter > 0 {
+		f := CreateGZ(fmt.Sprintf("%s%d.gz", *filePrefix, fileCounter))
+		WriteGZ(f, sb.String())
+		CloseGZ(f)
+	}
 }
